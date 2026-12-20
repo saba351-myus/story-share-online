@@ -145,7 +145,7 @@ label{display:block;color:#53635f;font-size:12px;margin:0 0 7px}
 <main id="library">
 <div class="inner">
 
-<h1>ギミックノベル</h1>
+<h1 class="site-title">ギミックノベル<button type="button" class="settings-trigger" onclick="openSettings()" aria-label="設定を開く" title="設定">⚙</button></h1>
 
 <div class="sub">
 完成した小説を添付して公開するための小説ライブラリ。<br>
@@ -183,19 +183,23 @@ label{display:block;color:#53635f;font-size:12px;margin:0 0 7px}
 TXT / MDを投稿
 </button>
 
-<button class="btn" onclick="backup()">
-作品をバックアップ
-</button>
-
-<label class="btn">
-バックアップを読み込む
-<input id="backupFile" class="file" type="file" accept=".json">
-</label>
 
 <button class="btn" onclick="showAbout()">
 ギミックノベルについて
 </button>
 
+</div>
+
+ <div class="catalog-tools">
+  <div class="search-wrap">
+    <input id="storySearch" type="search" placeholder="作品名・作者名で検索" aria-label="作品名・作者名で検索">
+  </div>
+  <div class="sort-wrap">
+    <select id="storySort" aria-label="並び順">
+      <option value="new">新着順</option>
+      <option value="title">タイトル順</option>
+    </select>
+  </div>
 </div>
 
 <div id="list" class="list"></div>
