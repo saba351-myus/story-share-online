@@ -318,7 +318,7 @@ placeholder="メールアドレス">
 class="input"
 type="password"
 autocomplete="new-password"
-placeholder="12文字以上">
+placeholder="12文字以上（アルファベット小文字，大文字，数字，記号を含む）">
 </div>
 
 <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -795,7 +795,7 @@ return true;
    HTMLファイル選択
 ============================== */
 
-document.getElementById("file").addEventListener(
+document.getElementById("file")?.addEventListener(
 "change",
 async e=>{
 
@@ -956,7 +956,7 @@ openStory(newest);
    TXT / MDファイル
 ============================== */
 
-document.getElementById("txtFile").addEventListener(
+document.getElementById("txtFile")?.addEventListener(
 "change",
 async e=>{
 
@@ -1568,7 +1568,7 @@ return;
 if(password.length<6){
 
 alert(
-"パスワードは6文字以上で入力してください。"
+"パスワードは12文字以上で入力してください。（アルファベット小文字，大文字，数字，記号を含む）"
 );
 
 return;
@@ -1963,11 +1963,14 @@ await loadStories();
 
 
 function openSettings(){
-  document.getElementById("settingsModal").classList.add("open");
+  document.getElementById("settingsModal")?.classList.add("open");
 }
 function closeSettings(){
-  document.getElementById("settingsModal").classList.remove("open");
+  document.getElementById("settingsModal")?.classList.remove("open");
 }
+// HTMLのonclick属性から確実に呼び出せるよう、windowへ公開する
+window.openSettings = openSettings;
+window.closeSettings = closeSettings;
 
 function backup(){
 
