@@ -12,74 +12,126 @@
   href="https://saba351-myus.github.io/story-share-online/"> 
 
 <style>
+
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#0d0e11;color:#eee}
+:root{
+  --ink:#18232d;--muted:#687783;--line:#e3e9e8;--paper:#fff;
+  --mint:#e8f5ef;--green:#087b69;--green-dark:#075c52;
+  --soft:#f5f8f7;--shadow:0 5px 20px rgba(24,45,40,.07)
+}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
 body{font-family:Arial,"Noto Sans JP",sans-serif}
-#library{min-height:100vh;padding:38px 22px}
-.inner{max-width:1100px;margin:auto}
-h1{font-family:"Noto Serif JP","Yu Mincho",serif;
-  font-size:clamp(40px,7vw,78px);
-  font-weight:500;
-  text-align:center;
-  letter-spacing:-1px;
-  margin:15px 0;
-  padding:25px 30px;
-  background:#f0f0f0;
-  color:#171717;
-  border-radius:10px;}
-.sub{color:#9699a2;line-height:1.9}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}
-.btn{border:1px solid #3b3e47;background:#17191e;color:#eee;padding:11px 15px;border-radius:8px;cursor:pointer}
-.btn:hover{background:#24272e}
-.btn.primary{background:#eee;color:#111;border-color:#eee}
+#library{min-height:100vh;padding:0 0 48px}
+.inner{max-width:1240px;margin:auto;padding:0 28px}
+h1{font-family:"Noto Serif JP","Yu Mincho",serif}
+.inner>h1{
+  position:relative;margin:0 -28px 0;padding:19px 28px 18px;
+  background:#e8f5ef;color:#172c2a;border:0;border-radius:0;
+  text-align:left;font-size:26px;font-weight:800;letter-spacing:.02em
+}
+.inner>h1:after{content:"小説を読む、仕掛けに出会う。";display:inline-block;margin-left:14px;
+  color:#71847f;font:12px Arial,"Noto Sans JP",sans-serif;letter-spacing:0}
+.sub{color:var(--muted);line-height:1.9}
+.inner>.sub{
+  margin:28px 0 22px;padding:24px 26px;background:#f7faf9;
+  border:1px solid var(--line);border-radius:14px;font-size:15px
+}
+.inner>.sub b{display:block;margin-top:5px;color:#52635f;font-weight:600}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 22px}
+.btn{border:1px solid #d8e0df;background:#fff;color:#263a39;padding:10px 15px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:650;transition:.18s}
+.btn:hover{background:#f0f7f4;border-color:#9cc9bb;transform:translateY(-1px)}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{background:var(--green-dark)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .file{display:none}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.card{position:relative;min-height:250px;padding:21px;border:1px solid #2d3038;border-radius:10px;background:#14161a}
-.badge{font-size:11px;letter-spacing:1px;color:#999}
-.card h2{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:500;font-size:25px;margin:16px 0 10px}
-.card p{color:#8c8f98;line-height:1.7;font-size:14px}
-.card .actions{position:absolute;left:21px;right:21px;bottom:18px;display:flex;gap:7px}
-.empty{text-align:center;color:#666;padding:90px 20px}
-.author{margin:-5px 0 18px;font-size:14px;color:#8fa0b5;letter-spacing:.05em}
-.note{margin-top:12px;color:#777;font-size:12px;line-height:1.8}
-#reader{display:none;position:fixed;inset:0;background:#000;z-index:20}
-#storyFrame{width:100%;height:100%;border:0;background:#111}
-.readerbar{position:fixed;z-index:30;top:12px;left:12px;display:flex;gap:7px;opacity:.75}
-.readerbar:hover{opacity:1}
+.badge{font-size:11px;letter-spacing:.5px;color:#70817d}
+.toolbar .badge{padding:8px 11px;background:#f3f7f6;border-radius:20px}
+.catalog-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:28px 0 18px}
+.catalog-tools .search-wrap{position:relative;flex:1;max-width:470px}
+.catalog-tools input,.catalog-tools select{
+  width:100%;padding:13px 15px;border:1px solid #dce4e2;border-radius:11px;
+  background:#fbfcfc;color:var(--ink);font:inherit;outline:none
+}
+.catalog-tools input:focus,.catalog-tools select:focus{border-color:#62ad9b;box-shadow:0 0 0 3px #dff2eb}
+.catalog-tools .sort-wrap{width:160px}
+.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
+.card{
+  position:relative;display:flex;flex-direction:column;min-height:250px;
+  padding:20px 19px 18px;border:1px solid var(--line);border-radius:14px;
+  background:#fff;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s
+}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(24,45,40,.11)}
+.card .badge{display:inline-flex;align-self:flex-start;padding:6px 9px;border-radius:6px;background:#edf7f3;color:#087563;font-weight:700}
+.card h2{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:700;font-size:21px;line-height:1.55;margin:17px 0 8px;color:#172a2a;overflow-wrap:anywhere}
+.card p{color:#73817e;line-height:1.8;font-size:13px;margin:0 0 12px}
+.card .author{margin:0 0 14px;color:#72817e;font-size:13px;letter-spacing:.02em}
+.card .actions{position:static;margin-top:auto;display:flex;gap:8px}
+.card .actions .btn{flex:1}
+.empty{grid-column:1/-1;text-align:center;color:#788782;padding:70px 20px;background:#f8faf9;border:1px dashed #d6e1dd;border-radius:14px;line-height:2}
+.note{margin-top:30px;padding:15px 18px;background:#f7faf9;border-radius:10px;color:#7c8986;font-size:12px;line-height:1.9}
+#reader{display:none;position:fixed;inset:0;background:#fff;z-index:20}
+#storyFrame{width:100%;height:100%;border:0;background:#fff}
+.readerbar{position:fixed;z-index:30;top:12px;left:12px;display:flex;gap:7px;opacity:.9}
 .small{padding:7px 10px;font-size:12px}
-.modal{display:none;position:fixed;inset:0;z-index:50;background:#000b;align-items:center;justify-content:center;padding:20px}
+.modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(16,34,31,.45);align-items:center;justify-content:center;padding:20px}
 .modal.open{display:flex}
-
-.bottom-image{
-  width:100%;
-  text-align:center;
-  margin:150px auto 30px;
-  padding:40px 20px;
-  background:#fff; 
-}
-
-.bottom-image img{
-  display:block;
-  width:min(500px,100%);
-  height:auto;
-  margin:0 auto;
-  border-radius:10px;
-}
-.box{width:min(560px,100%);max-height:90vh;overflow:auto;background:#15171c;border:1px solid #373a43;border-radius:12px;padding:24px}
-.input,.textarea{width:100%;border:1px solid #383b44;background:#0e1014;color:#eee;border-radius:7px;padding:11px}
+.box{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 20px 70px #142d2930}
+.input,.textarea{width:100%;border:1px solid #d8e2df;background:#fbfdfc;color:var(--ink);border-radius:8px;padding:11px}
 .textarea{min-height:110px;resize:vertical}
-label{display:block;color:#aaa;font-size:12px;margin:0 0 7px}
+label{display:block;color:#53635f;font-size:12px;margin:0 0 7px}
 .field{margin-bottom:17px}
-.hint{font-size:12px;color:#777;line-height:1.7;margin-top:6px}
-.fileName{padding:10px 12px;background:#0e1014;border:1px solid #383b44;border-radius:7px;color:#aaa;font-size:13px}
-  
-@media(max-width:650px){
-  #library{padding:25px 14px}
-  .list{grid-template-columns:1fr}
+.hint{font-size:12px;color:#788782;line-height:1.7;margin-top:6px}
+.fileName{padding:10px 12px;background:#f7faf9;border:1px solid var(--line);border-radius:7px;color:#687783;font-size:13px}
+.bottom-image{width:100%;text-align:center;margin:55px auto 0;padding:24px 20px;background:#f6faf8}
+.bottom-image img{display:block;width:min(500px,100%);height:auto;margin:0 auto;border-radius:10px}
+.about-screen{display:none;min-height:100vh;padding:45px 22px;background:#f6faf8;color:var(--ink)}
+.about-inner{max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px clamp(24px,5vw,60px);box-shadow:var(--shadow);animation:aboutFade .35s ease}
+.about-title{font-family:"Noto Serif JP","Yu Mincho",serif;font-size:clamp(30px,5vw,48px);font-weight:700;text-align:center;margin:0 0 25px;color:#172a2a;background:transparent;padding:0;border-radius:0}
+.about-lead{color:#586b66;font-family:"Noto Serif JP","Yu Mincho",serif;font-size:17px;line-height:2;text-align:center;margin:0 auto 35px}
+.about-section{border-top:1px solid var(--line);padding:24px 0}
+.about-section h2{font-family:"Noto Serif JP","Yu Mincho",serif;font-size:21px;font-weight:700;margin:0 0 12px;color:#183d37}
+.about-section p,.about-section li{color:#61716d;line-height:2;font-size:15px}
+.about-section ul{margin:0;padding-left:1.4em}
+.about-back{display:block;margin:28px auto 0}
+@keyframes aboutFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:950px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+  .inner{padding:0 16px}.inner>h1{margin:0 -16px;padding:17px 16px;font-size:22px}
+  .inner>h1:after{display:block;margin:4px 0 0;font-size:11px}
+  .inner>.sub{padding:18px;margin-top:18px}
+  .toolbar{gap:7px}.toolbar .btn{font-size:12px;padding:9px 11px}
+  .catalog-tools{align-items:stretch;flex-direction:column}
+  .catalog-tools .search-wrap,.catalog-tools .sort-wrap{width:100%;max-width:none}
+  .list{grid-template-columns:1fr;gap:13px}
+  .card{min-height:215px}
+  #library{padding-bottom:25px}
+  .about-screen{padding:20px 12px}.about-inner{padding:28px 20px}
 }
 
-.about-screen{display:none;min-height:100vh;padding:60px 22px;background:#0d0e11}.about-inner{max-width:900px;margin:0 auto;background:#14161a;border:1px solid #2d3038;border-radius:14px;padding:45px clamp(24px,5vw,60px);animation:aboutFade .35s ease}.about-title{font-family:"Noto Serif JP","Yu Mincho",serif;font-size:clamp(32px,5vw,54px);font-weight:500;text-align:center;margin:0 0 30px;color:#000;}.about-lead{color:#ddd;font-family:"Noto Serif JP","Yu Mincho",serif;font-size:18px;line-height:2.1;text-align:center;margin:0 auto 42px}.about-section{border-top:1px solid #2d3038;padding:28px 0}.about-section h2{font-family:"Noto Serif JP","Yu Mincho",serif;font-size:22px;font-weight:500;margin:0 0 14px}.about-section p,.about-section li{color:#aaaeb8;line-height:2;font-size:15px}.about-section ul{margin:0;padding-left:1.4em}.about-back{display:block;margin:30px auto 0}@keyframes aboutFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.site-title{position:relative;padding-right:76px!important}
+.settings-trigger{
+  position:absolute;right:24px;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border:1px solid #c9ddd6;border-radius:50%;
+  background:#fff;color:#23443d;font-size:24px;line-height:1;cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,60,48,.08);transition:.18s
+}
+.settings-trigger:hover{background:#f0f8f4;transform:translateY(-50%) rotate(25deg)}
+.settings-box{padding:24px}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.settings-kicker{font-size:10px;letter-spacing:1.5px;color:#14836e;font-weight:800}
+.settings-heading h2{margin:3px 0 0;font-size:25px;color:#1c3530}
+.settings-close{width:36px;height:36px;border:0;border-radius:50%;background:#f0f5f3;color:#38534d;font-size:25px;cursor:pointer}
+.settings-section{padding:20px 0;border-top:1px solid var(--line)}
+.settings-section h3{font-size:16px;margin:0 0 7px;color:#243b36}
+.settings-section p{margin:0 0 13px;color:#72817d;font-size:13px;line-height:1.8}
+.settings-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px}
+.settings-file-label{cursor:pointer}
+@media(max-width:620px){
+  .site-title{padding-right:60px!important}
+  .settings-trigger{right:14px;width:40px;height:40px;font-size:22px}
+  .settings-box{padding:20px}
+}
 
 </style>
 
