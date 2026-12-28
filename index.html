@@ -1159,14 +1159,22 @@ list.innerHTML=visibleStories.map(s=>`
 
 function openById(id){
 
-const s=
-stories.find(
+alert("読むボタンが押されました");
+
+const s=stories.find(
 x=>String(x.id)===String(id)
 );
 
-if(s)openStory(s);
-
+if(!s){
+  alert("作品データが見つかりません");
+  return;
 }
+
+openStory(s);
+
+}  
+
+
 
 
 /* ==============================
