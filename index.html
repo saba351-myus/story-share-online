@@ -1190,23 +1190,59 @@ function showLibrary(){
 /* ==============================
    リーダー
 ============================== */
-
 function openStory(s){
 
-currentId=s.id;
+if(!s){
+  alert("作品データが見つかりません。");
+  return;
+}
 
-const frame=
-document.getElementById(
-"storyFrame"
-);
+const frame = document.getElementById("storyFrame");
+const library = document.getElementById("library");
+const reader = document.getElementById("reader");
 
-document.getElementById(
-"library"
-).style.display="none";
+if(!frame || !library || !reader){
+  console.error("ビュアーに必要なHTML要素が見つかりません。");
+  alert("ビュアーを表示できません。");
+  return;
+}
 
-document.getElementById(
-"reader"
-).style.display="block";
+currentId = s.id;
+
+library.style.display = "none";
+reader.style.display = "block";
+
+if(s.type === "html"){
+  frame.srcdoc = s.content || "";
+}else{
+  const safe = esc(s.content || "").replace(/\n/g,"<br>");
+
+  frame.srcdoc = `
+  <!doctype html>
+  <html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        margin: 0;
+        padding: 8vw;
+        background: #f4efe3;
+        color: #202020;
+        font: 18px/2 "Noto Serif JP", "Yu Mincho", serif;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>${esc(s.title || "")}</h1>
+    <div>${safe}</div>
+  </body>
+  </html>
+  `;
+}
+
+window.scrollTo(0,0);
+}
 
 
 if(s.type==="html"){
