@@ -50,8 +50,9 @@ h1{font-family:"Noto Serif JP","Yu Mincho",serif}
 .catalog-tools .sort-wrap{width:160px}
 .list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
 .card{position:relative;min-height:390px;padding:0 18px 76px;border:1px solid #2d3038;border-radius:10px;background:#14161a;overflow:hidden}
-.card-cover{height:190px;margin:0 -18px 18px;background:linear-gradient(135deg,#242936,#111318);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card-cover{height:220px;margin:0 -18px 18px;background:linear-gradient(135deg,#242936,#111318);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .card-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card-cover-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f5ef,#dce9e4);color:#31564d;font-family:"Noto Serif JP","Yu Mincho",serif;font-size:25px;letter-spacing:.1em;text-align:center;padding:20px}
 .card-cover-fallback{font-family:"Noto Serif JP","Yu Mincho",serif;color:#c5bda9;font-size:28px;letter-spacing:.12em;text-align:center;padding:20px}
 .card .badge{line-height:1.6}
 .card .actions{left:18px;right:18px;bottom:15px;flex-wrap:wrap}
@@ -484,6 +485,8 @@ placeholder="ここに本文を貼り付けるか、下のファイルを選択�
 
 
 
+<input id="editCoverFile" class="file" type="file" accept="image/*">
+
 <!-- 設定 -->
 <div id="settingsModal" class="modal" onclick="if(event.target===this)closeSettings()">
   <div class="box settings-box">
@@ -779,7 +782,8 @@ title,
 filename,
 content,
 type,
-authorName
+authorName,
+coverImage=null
 ){
 
 const {data:authData,error:authError}=
@@ -844,7 +848,9 @@ published:true,
 
 author_id:user.id,
 
-author:authorName
+author:authorName,
+
+cover_image:coverImage
 
 };
 
@@ -957,17 +963,14 @@ content:raw
 
 };
 
-document.getElementById(
-"htmlAuthor"
-).value=getAuthorName();
+const htmlAuthorInput=document.getElementById("htmlAuthor");
+if(htmlAuthorInput)htmlAuthorInput.value=getAuthorName();
 
-document.getElementById(
-"htmlTitle"
-).value=title;
+const htmlTitleInput=document.getElementById("htmlTitle");
+if(htmlTitleInput)htmlTitleInput.value=title;
 
-document.getElementById(
-"htmlFileName"
-).textContent=file.name;
+const htmlFileName=document.getElementById("htmlFileName");
+if(htmlFileName)htmlFileName.textContent=file.name;
 
 openHtmlModal();
 
@@ -1045,7 +1048,9 @@ pendingHtml.content,
 
 "html",
 
-author
+author,
+
+pendingHtmlCover
 
 );
 
@@ -1055,6 +1060,11 @@ btn.textContent="投稿する";
 if(!ok)return;
 
 pendingHtml=null;
+pendingHtmlCover=null;
+const htmlCoverInput=document.getElementById("htmlCoverFile");
+if(htmlCoverInput)htmlCoverInput.value="";
+const htmlCoverPreview=document.getElementById("htmlCoverPreview");
+if(htmlCoverPreview){htmlCoverPreview.src="";htmlCoverPreview.style.display="none";}
 
 document.getElementById(
 "htmlAuthor"
@@ -1064,10 +1074,8 @@ document.getElementById(
 "htmlTitle"
 ).value="";
 
-document.getElementById(
-"htmlFileName"
-).textContent=
-"ファイル未選択";
+const htmlFileName=document.getElementById("htmlFileName");
+if(htmlFileName)htmlFileName.textContent="ファイル未選択";
 
 closeHtmlModal();
 
@@ -1168,7 +1176,9 @@ body,
 
 "text",
 
-author
+author,
+
+pendingTextCover
 
 );
 
@@ -1176,6 +1186,11 @@ btn.disabled=false;
 btn.textContent="投稿する";
 
 if(!ok)return;
+pendingTextCover=null;
+const txtCoverInput=document.getElementById("txtCoverFile");
+if(txtCoverInput)txtCoverInput.value="";
+const txtCoverPreview=document.getElementById("txtCoverPreview");
+if(txtCoverPreview){txtCoverPreview.src="";txtCoverPreview.style.display="none";}
 
 document.getElementById(
 "txtAuthor"
@@ -1223,6 +1238,8 @@ content:row.html_content||"",
 
 author:row.author||"作者未設定",
 
+cover_image:row.cover_image||"",
+
 type:/\.(html?|htm)$/i.test(
 row.filename||""
 )
@@ -1267,21 +1284,24 @@ if(!visibleStories.length){
 const mine=s=>currentUser&&String(s.author_id)===String(currentUser.id);
 
 list.innerHTML=visibleStories.map(s=>`
-
 <article class="card">
+  <div class="card-cover">
+    ${s.cover_image
+      ? `<img src="${s.cover_image}" alt="${esc(s.title)} の表紙" loading="lazy">`
+      : `<div class="card-cover-fallback">${esc(s.title||"GIMMICK NOVEL")}</div>`}
+  </div>
   <div class="badge">${s.type==="html"?"HTML STORY":"TEXT STORY"}</div>
   <h2>${esc(s.title)}</h2>
   <div class="author">作者：${esc(s.author||"作者未設定")}</div>
   <p>${s.type==="html"
-    ?"HTML・CSS・JavaScriptを保持した作品です。"
-    :"テキスト形式の小説です。"}</p>
+    ? "HTML・CSS・JavaScriptを保持した作品です。"
+    : "テキスト形式の小説です。"}</p>
   <div class="actions">
     <button class="btn primary" onclick="openById('${esc(String(s.id))}')">読む</button>
-    ${mine(s)?`<buttonclass="btn"onclick="chooseCoverForStory('${esc(String(s.id))}')">表紙を変更</button>
-    ${mine(s)?`<button class="btn" onclick="removeStory('${esc(String(s.id))}')">削除</button>`:""}
+    ${mine(s) ? `<button class="btn" onclick="chooseCoverForStory('${esc(String(s.id))}')">表紙を変更</button>` : ""}
+    ${mine(s) ? `<button class="btn" onclick="removeStory('${esc(String(s.id))}')">削除</button>` : ""}
   </div>
 </article>
-
 `).join("");
 
 }
