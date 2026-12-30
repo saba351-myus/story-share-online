@@ -398,6 +398,13 @@ placeholder="小説のタイトル">
 </div>
 </div>
 
+<div class="field">
+<label>表紙画像（任意）</label>
+<input id="htmlCoverFile" class="cover-picker" type="file" accept="image/*">
+<img id="htmlCoverPreview" class="cover-preview" alt="表紙プレビュー">
+<div class="hint">JPG・PNG・WebPなど。画像は自動で縮小して保存します。</div>
+</div>
+  
 <p class="hint">
 選択したHTMLファイルの内容を、そのまま保存します。
 CSS・JavaScript・エフェクトも保持されます。
@@ -445,6 +452,13 @@ placeholder="小説のタイトル">
 <textarea id="txtBody"
 class="textarea"
 placeholder="ここに本文を貼り付けるか、下のファイルを選択してください"></textarea>
+</div>
+
+<div class="field">
+<label>表紙画像（任意）</label>
+<input id="txtCoverFile" class="cover-picker" type="file" accept="image/*">
+<img id="txtCoverPreview" class="cover-preview" alt="表紙プレビュー">
+<div class="hint">JPG・PNG・WebPなど。画像は自動で縮小して保存します。</div>
 </div>
 
 <div class="field">
@@ -513,6 +527,9 @@ let stories=[];
 let currentId=null;
 let currentUser=null;
 let pendingHtml=null;
+let pendingHtmlCover=null;
+let pendingTextCover=null;
+let editingCoverStoryId=null;  
 
 
 /* ==============================
@@ -612,7 +629,104 @@ fillAuthorFields();
 }
 
 }
+/* ==============================
+   表紙画像の処理
+============================== */
 
+async function compressCoverImage(file){
+
+if(!file || !file.type.startsWith("image/")){
+throw new Error("画像ファイルを選択してください。");
+}
+
+if(file.size>8*1024*1024){
+throw new Error("画像は8MB以下のファイルを選択してください。");
+}
+
+const source=await new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.onerror=()=>reject(new Error("画像を読み込めませんでした。"));
+reader.readAsDataURL(file);
+});
+
+const img=await new Promise((resolve,reject)=>{
+const image=new Image();
+image.onload=()=>resolve(image);
+image.onerror=()=>reject(new Error("画像を開けませんでした。"));
+image.src=source;
+});
+
+const maxSide=1200;
+const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+const canvas=document.createElement("canvas");
+canvas.width=Math.max(1,Math.round(img.width*scale));
+canvas.height=Math.max(1,Math.round(img.height*scale));
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+return canvas.toDataURL("image/jpeg",0.78);
+}
+
+function setupCoverPicker(inputId,previewId,which){
+const input=document.getElementById(inputId);
+const preview=document.getElementById(previewId);
+input.addEventListener("change",async()=>{
+const file=input.files?.[0];
+if(!file)return;
+try{
+const data=await compressCoverImage(file);
+if(which==="html")pendingHtmlCover=data;
+else pendingTextCover=data;
+preview.src=data;
+preview.style.display="block";
+}catch(err){
+alert(err.message||"表紙画像を処理できませんでした。");
+input.value="";
+}
+});
+}
+
+setupCoverPicker("htmlCoverFile","htmlCoverPreview","html");
+setupCoverPicker("txtCoverFile","txtCoverPreview","text");
+
+document.getElementById("editCoverFile").addEventListener("change",async e=>{
+const file=e.target.files?.[0];
+if(!file || !editingCoverStoryId)return;
+try{
+const data=await compressCoverImage(file);
+await updateStoryCover(editingCoverStoryId,data);
+}catch(err){
+alert(err.message||"表紙画像を処理できませんでした。");
+}
+ e.target.value="";
+editingCoverStoryId=null;
+});
+
+async function updateStoryCover(id,data){
+const story=stories.find(x=>String(x.id)===String(id));
+if(!story)return;
+if(!currentUser || String(story.author_id)!==String(currentUser.id)){
+alert("表紙を変更できるのは投稿者本人だけです。");
+return;
+}
+const {error}=await db.from("stories").update({cover_image:data}).eq("id",id);
+if(error){
+console.error("cover update error:",error);
+alert("表紙を保存できませんでした。\n"+error.message+"\n\nSupabaseのUPDATEポリシーを確認してください。");
+return;
+}
+story.cover_image=data;
+save();
+render();
+alert("表紙画像を更新しました。");
+}
+
+function chooseCoverForStory(id){
+editingCoverStoryId=id;
+document.getElementById("editCoverFile").click();
+}
 
 /* ==============================
    HTMLタイトル取得
