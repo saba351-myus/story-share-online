@@ -49,18 +49,18 @@ h1{font-family:"Noto Serif JP","Yu Mincho",serif}
 .catalog-tools input:focus,.catalog-tools select:focus{border-color:#62ad9b;box-shadow:0 0 0 3px #dff2eb}
 .catalog-tools .sort-wrap{width:160px}
 .list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
-.card{
-  position:relative;display:flex;flex-direction:column;min-height:250px;
-  padding:20px 19px 18px;border:1px solid var(--line);border-radius:14px;
-  background:#fff;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s
-}
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(24,45,40,.11)}
-.card .badge{display:inline-flex;align-self:flex-start;padding:6px 9px;border-radius:6px;background:#edf7f3;color:#087563;font-weight:700}
-.card h2{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:700;font-size:21px;line-height:1.55;margin:17px 0 8px;color:#172a2a;overflow-wrap:anywhere}
-.card p{color:#73817e;line-height:1.8;font-size:13px;margin:0 0 12px}
-.card .author{margin:0 0 14px;color:#72817e;font-size:13px;letter-spacing:.02em}
-.card .actions{position:static;margin-top:auto;display:flex;gap:8px}
-.card .actions .btn{flex:1}
+.card{position:relative;min-height:390px;padding:0 18px 76px;border:1px solid #2d3038;border-radius:10px;background:#14161a;overflow:hidden}
+.card-cover{height:190px;margin:0 -18px 18px;background:linear-gradient(135deg,#242936,#111318);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card-cover-fallback{font-family:"Noto Serif JP","Yu Mincho",serif;color:#c5bda9;font-size:28px;letter-spacing:.12em;text-align:center;padding:20px}
+.card .badge{line-height:1.6}
+.card .actions{left:18px;right:18px;bottom:15px;flex-wrap:wrap}
+.cover-picker{display:block;width:100%;padding:10px;border:1px dashed #555a66;border-radius:8px;color:#aaa;background:#101216}
+.cover-preview{display:none;width:100%;max-height:180px;object-fit:contain;margin-top:10px;border-radius:8px;background:#0e1014}
+.badge{font-size:11px;letter-spacing:1px;color:#999}
+.card h2{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:500;font-size:25px;margin:16px 0 10px}
+.card p{color:#8c8f98;line-height:1.7;font-size:14px}
+.card .actions{position:absolute;left:21px;right:21px;bottom:18px;display:flex;gap:7px}
 .empty{grid-column:1/-1;text-align:center;color:#788782;padding:70px 20px;background:#f8faf9;border:1px dashed #d6e1dd;border-radius:14px;line-height:2}
 .note{margin-top:30px;padding:15px 18px;background:#f7faf9;border-radius:10px;color:#7c8986;font-size:12px;line-height:1.9}
 #reader{display:none;position:fixed;inset:0;background:#fff;z-index:20}
@@ -296,7 +296,7 @@ placeholder="パスワード">
 <input id="signupAuthor"
 class="input"
 maxlength="40"
-placeholder="例：〇〇鯖">
+placeholder="例：芥側　龍之介">
 
 <div class="hint">
 この名前が、あなたの投稿作品の「作者」として表示されます。
@@ -392,11 +392,11 @@ placeholder="小説のタイトル">
 </div>
 
 <div class="field">
-<label>選択したファイル</label>
-<div id="htmlFileName" class="fileName">
-ファイル未選択
-</div>
-</div>
+<label>本文</label>
+<textarea id="txtBody"
+class="textarea"
+placeholder="ここに本文を貼り付けるか、下のファイルを選択してください"></textarea>
+</div>  
 
 <div class="field">
 <label>表紙画像（任意）</label>
@@ -404,6 +404,12 @@ placeholder="小説のタイトル">
 <img id="htmlCoverPreview" class="cover-preview" alt="表紙プレビュー">
 <div class="hint">JPG・PNG・WebPなど。画像は自動で縮小して保存します。</div>
 </div>
+
+
+<div class="field">
+<label>ファイル（任意）</label>
+<input id="txtFile" type="file" accept=".txt,.md">
+</div>  
   
 <p class="hint">
 選択したHTMLファイルの内容を、そのまま保存します。
@@ -672,6 +678,11 @@ return canvas.toDataURL("image/jpeg",0.78);
 function setupCoverPicker(inputId,previewId,which){
 const input=document.getElementById(inputId);
 const preview=document.getElementById(previewId);
+// 入力欄やプレビュー欄がない場合でも、サイト全体の起動を止めない
+if(!input || !preview){
+console.warn("表紙画像の入力欄が見つかりません:",inputId,previewId);
+return;
+}
 input.addEventListener("change",async()=>{
 const file=input.files?.[0];
 if(!file)return;
@@ -691,7 +702,9 @@ input.value="";
 setupCoverPicker("htmlCoverFile","htmlCoverPreview","html");
 setupCoverPicker("txtCoverFile","txtCoverPreview","text");
 
-document.getElementById("editCoverFile").addEventListener("change",async e=>{
+const editCoverFileInput=document.getElementById("editCoverFile");
+if(editCoverFileInput){
+editCoverFileInput.addEventListener("change",async e=>{
 const file=e.target.files?.[0];
 if(!file || !editingCoverStoryId)return;
 try{
@@ -703,6 +716,7 @@ alert(err.message||"表紙画像を処理できませんでした。");
  e.target.value="";
 editingCoverStoryId=null;
 });
+}
 
 async function updateStoryCover(id,data){
 const story=stories.find(x=>String(x.id)===String(id));
@@ -725,7 +739,7 @@ alert("表紙画像を更新しました。");
 
 function chooseCoverForStory(id){
 editingCoverStoryId=id;
-document.getElementById("editCoverFile").click();
+document.getElementById("editCoverFile")?.click();
 }
 
 /* ==============================
@@ -1263,6 +1277,7 @@ list.innerHTML=visibleStories.map(s=>`
     :"テキスト形式の小説です。"}</p>
   <div class="actions">
     <button class="btn primary" onclick="openById('${esc(String(s.id))}')">読む</button>
+    ${mine(s)?`<buttonclass="btn"onclick="chooseCoverForStory('${esc(String(s.id))}')">表紙を変更</button>
     ${mine(s)?`<button class="btn" onclick="removeStory('${esc(String(s.id))}')">削除</button>`:""}
   </div>
 </article>
